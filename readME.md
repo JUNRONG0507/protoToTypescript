@@ -1,3 +1,7 @@
+# protoToTypescript
+将proto文件 转成ts请求 
+
+
 # 功能
 将proto文件 转成ts请求 
 
