@@ -1,3 +1,7 @@
+# 功能
+将proto文件 转成ts请求 
+
+
 ### 文件目录介绍
 src/api/proto  .proto文件目录  
 src/api/js      指令生成的js文件目录  
