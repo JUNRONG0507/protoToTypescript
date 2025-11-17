@@ -1,0 +1,115 @@
+syntax = "proto3";
+
+package payment.v1;
+
+import "google/api/annotations.proto";
+
+option go_package = "youdoogo/proto/payment/v1;v1";
+option java_multiple_files = true;
+option java_package = "com.yd.payment.v1";
+option java_outer_classname = "PaymentProtoV1";
+
+// The Payment service definition.
+service Payment {
+  //下单
+  rpc CreateOrder (CreateOrderRequest) returns (CreateOrderReply) {
+    option (google.api.http) = {
+      post: "/pay/order/create"
+      body: "*"
+    };
+  }
+
+  //订单查询
+  rpc QueryOrder (QueryOrderRequest) returns (QueryOrderReply) {
+    option (google.api.http) = {
+      post: "/pay/order/query"
+      body: "*"
+    };
+  }
+/*
+  //微信支付回调
+  rpc PayCallbackWx (GetOrderRequest) returns (GetOrderReply) {
+    option (google.api.http) = {
+      post: "/pay/callback/wxpay"
+      body: "*"
+    };
+  }
+
+  //支付宝支付回调
+  rpc PayCallbackAliPay (GetOrderRequest) returns (GetOrderReply) {
+    option (google.api.http) = {
+      post: "/pay/callback/alipay"
+      body: "*"
+    };
+  }
+*/
+}
+
+// 手机登录请求
+message CreateOrderRequest {
+  uint64 account_id = 1;
+  uint32 product_id = 2;
+  uint32 fee = 3;
+  uint32 pay_type = 4;
+  uint32 trade_type = 5;
+}
+
+message ProductItemInfo {
+  string name = 1;
+  string desc = 2;
+  uint32 type = 3;
+  uint32 val = 4;
+  string image_url = 5;
+}
+
+message ProductInfo {
+  uint32 id = 1;
+  string name = 2;
+  string desc = 3;
+  string image_url = 4;
+  uint32 price = 5;
+  uint32 status = 6;
+
+  repeated ProductItemInfo items = 7;
+}
+
+message CreateOrderReply {
+  int32 code = 1;
+  string reason = 2;
+  string message = 3;
+
+  message Data {
+    string order_id = 1;
+    ProductInfo product_info = 2;
+    uint32 pay_type = 3;
+    uint32 trade_type = 4;
+    string prepay_id = 5;
+    string code_url = 6;
+    string nonce = 7;
+    string timestamp = 8;
+    string sign = 9;
+    uint32 open_type = 10; //客户端收到code_url的处理方式 1:渲染成二维码
+  }
+
+  Data data = 4;
+}
+
+message QueryOrderRequest {
+  string order_id = 1;
+}
+
+message QueryOrderReply {
+  int32 code = 1;
+  string reason = 2;
+  string message = 3;
+
+  message Data {
+  string order_id = 1;
+  ProductInfo product_info = 2;
+  uint32 status = 3;
+  uint32 shipped = 4;
+  string pay_time = 5;
+  }
+
+  Data data = 4;
+}

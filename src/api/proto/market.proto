@@ -1,0 +1,166 @@
+syntax = "proto3";
+
+package market.v1;
+
+import "google/api/annotations.proto";
+
+option go_package = "youdoogo/proto/market/v1;v1";
+option java_multiple_files = true;
+option java_package = "com.yd.market.v1";
+option java_outer_classname = "MarketProtoV1";
+
+// The Market service definition.
+service Market {
+
+  //配置接口
+  rpc GetConfig (EmptyRequest) returns (ConfigReply) {
+    option (google.api.http) = {
+      post: "/config/get"
+      body: "*"
+    };
+  }
+
+  //配置文件下载地址接口
+  rpc GetResInfo (ResInfoRequest) returns (ResInfoReply) {
+    option (google.api.http) = {
+      post: "/config/get-res"
+      body: "*"
+    };
+  }
+
+  //拉取主界面内容模块
+  rpc GetMain (EmptyRequest) returns (MainReply) {
+    option (google.api.http) = {
+      post: "/config/main/get"
+      body: "*"
+    };
+  }
+
+  //拉取app信息
+  rpc GetAppInfo (AppInfoRequest) returns (AppInfoReply) {
+    option (google.api.http) = {
+      post: "/config/app/get"
+      body: "*"
+    };
+  }
+}
+
+message EmptyRequest {
+}
+
+message ResultReply {
+  int32 code = 1;
+  string reason = 2;
+  string message = 3;
+}
+
+message ResVer {
+  int32 id = 1;
+  int32 ver = 2;
+}
+
+message UpgradeData {
+  int32 ver = 1;
+  int32 type = 2;
+  string url = 3;
+  string desc = 4;
+}
+
+message ConfigReply {
+  int32 code = 1;
+  string reason = 2;
+  string message = 3;
+
+  message Data {
+    uint64 tm = 1;
+    map<string, string> c = 2;
+    map<string, ResVer> res_ver = 3;
+    UpgradeData upgrade = 4;
+  } 
+
+  Data data = 4;
+}
+
+message ResInfoRequest {
+  repeated int32 ids = 1;
+}
+
+message ResInfo {
+  int32 id = 1;
+  string key = 2;
+  int32 ver = 3;
+  string url = 4;
+}
+
+message ResInfoReply {
+  int32 code = 1;
+  string reason = 2;
+  string message = 3;
+
+  message Data {
+    repeated ResInfo list = 1;
+  } 
+
+  Data data = 4;
+}
+
+message AppData {
+  int32 app_id = 1;
+}
+
+message AppModuleData {
+  string name = 1;
+  repeated AppData apps = 2;
+}
+
+message AppInfoData {
+  int32 app_id = 1; //appid
+  string name = 2; //游戏名称
+  string covers = 3; //封面图
+  string video_url = 4; //宣传视频
+  string screenshot = 5; //游戏截图
+  string logo = 6; //logo
+  string desc = 7; //游戏简介
+  int32 is_free = 8; //是否免费游戏
+  int32 price = 9; //价格
+  string ver_name = 10; //版本号
+  string apk_url = 11; //下载链接
+  int64 apk_file_size = 12; //安装包大小
+
+  string developer = 13; //开发公司
+  string publisher = 14; //发行公司
+  string pub_time = 15; //发行日期
+  int32 category = 16; //游戏类型
+  string language = 17; //支持的语言
+  string player_num = 18; //支持玩家数
+  string contact = 19; //联系方式
+  float star = 20; //评分
+}
+
+message MainReply {
+  int32 code = 1;
+  string reason = 2;
+  string message = 3;
+
+  message Data {
+    map<int32, AppModuleData> module = 1;
+  } 
+
+  Data data = 4;
+}
+
+message AppInfoRequest {
+  repeated int32 app_ids = 1;
+}
+
+message AppInfoReply {
+  int32 code = 1;
+  string reason = 2;
+  string message = 3;
+
+  message Data {
+    map<int32, AppInfoData> apps = 1;
+  }
+
+  Data data = 4;
+}

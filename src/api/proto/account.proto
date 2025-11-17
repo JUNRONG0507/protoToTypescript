@@ -1,0 +1,796 @@
+syntax = "proto3";
+
+package account.v1;
+
+import "google/api/annotations.proto";
+import "validate/validate.proto";
+
+option go_package = "youdoogo/proto/account/v1;v1";
+option java_multiple_files = true;
+option java_package = "com.yd.account.v1";
+option java_outer_classname = "AccountProtoV1";
+
+enum SmsBusinessType {
+  SMS_BUSINESS_TYPE_NONE = 0;
+  SMS_BUSINESS_TYPE_LOGIN = 1;        // 用户手机注册+登录
+  SMS_BUSINESS_TYPE_BIND_PHONE = 2;   // 验证码绑定手机号
+  SMS_BUSINESS_TYPE_CHANGE_PHONE = 3; // 更换手机号
+}
+
+enum AcctBindType {
+  BIND_NONE = 0;
+  BIND_DEVICE = 1; // 绑硬件
+  BIND_PHONE = 2; // 绑手机
+  BIND_WX = 3;    // 绑微信
+}
+
+enum QRCodeType {
+  QRTYPE_NONE = 0;
+  WEBSITE_LOGIN = 1;
+}
+
+// 设备认证信息
+message DeviceAuth {
+  string sn = 1;         // 设备id
+  string model = 2;      // 型号
+  string os_version = 3; // 固件版本
+  string nonce = 4;      // 随机数
+  int64 timestamp = 5;   // 时间戳
+  string signature = 6;  // 签名
+}
+
+// The Account service definition.
+service Account {
+  //手机登录
+  rpc LoginPhone (PhoneLoginRequest) returns (LoginReply) {
+    option (google.api.http) = {
+      post: "/account/login/phone"
+      body: "*"
+    };
+  }
+
+  //客户端获得签名
+  rpc GetWxQRSign (WxQRSignRequest) returns (SignReply) {
+    option (google.api.http) = {
+      post: "/account/login/wx-qrsign"
+      body: "*"
+    };
+  }
+
+  //PC扫码获得state
+  rpc GetWxQRPCState (WxQRPCRequest) returns (StateReply) {
+    option (google.api.http) = {
+      post: "/account/login/wx-qrstate"
+      body: "*"
+    };
+  }
+
+  //微信扫码登录
+  rpc LoginWxQRCode (WxQRCodeRequest) returns (LoginReply) {
+    option (google.api.http) = {
+      post: "/account/login/wx-qrcode"
+      body: "*"
+    };
+  }
+
+  //生成扫码session
+  rpc GenerateQRCodeSession (QRCodeSessionRequest) returns (QRCodeSessionReply) {
+    option (google.api.http) = {
+      post: "/account/qr-session/generate"
+      body: "*"
+    };
+  }
+
+  //填写账号信息
+  rpc SubmitLoginSessionData (SubmitLoginSessionRequest) returns (ResultReply) {
+    option (google.api.http) = {
+      post: "/account/qr-session/login/submit"
+      body: "*"
+    };
+  }
+
+  //根据session_id查询登录结果
+  rpc QueryLoginSessionResult (QueryLoginSessionRequest) returns (LoginReply) {
+    option (google.api.http) = {
+      post: "/account/qr-session/login/query"
+      body: "*"
+    };
+  }
+
+  //设备登录
+  rpc LoginDevice (DeviceAuth) returns (LoginReply) {
+    option (google.api.http) = {
+      post: "/account/login/device"
+      body: "*"
+    };
+  }
+
+  //账号绑定
+  rpc Bind (BindRequest) returns (ResultReply) {
+    option (google.api.http) = {
+      post: "/account/bind"
+      body: "*"
+    };
+  }
+
+  //账号解绑
+  rpc Unbind (BindRequest) returns (ResultReply) {
+    option (google.api.http) = {
+      post: "/account/unbind"
+      body: "*"
+    };
+  }
+
+  //退出登录
+  rpc Logout (EmptyRequest) returns (ResultReply) {
+    option (google.api.http) = {
+      post: "/account/logout"
+      body: "*"
+    };
+  }
+
+  //发送短信
+  rpc SendSms (SmsRequest) returns (SmsReply) {
+    option (google.api.http) = {
+      post: "/account/sms/send"
+      body: "*"
+    };
+  }
+
+  //token检查
+  rpc CheckToken (CheckTokenRequest) returns (CheckTokenReply) {
+    option (google.api.http) = {
+      post: "/account/check-token"
+      body: "*"
+    };
+  }
+
+  //token 续期
+  rpc RenewToken (EmptyRequest) returns (CheckTokenReply) {
+    option (google.api.http) = {
+      post: "/account/renew-token"
+      body: "*"
+    };
+  }
+
+  //获得用户相关的appid
+  rpc GetAccountApp (EmptyRequest) returns (AccountAppReply) {
+    option (google.api.http) = {
+      post: "/account/app/get"
+      body: "*"
+    };
+  };
+
+  //试玩or分期
+  rpc TrialApp (TrialAppRequest) returns (ResultReply) {
+    option (google.api.http) = {
+      post: "/account/app/trial"
+      body: "*"
+    };
+  };
+
+  //获得最近在使用的appid
+  rpc GetAccountRecentApp (EmptyRequest) returns (RecentAppReply) {
+    option (google.api.http) = {
+      post: "/account/app/recent/get"
+      body: "*"
+    };
+  };
+
+  //保存最近在使用的appid
+  rpc SaveAccountRecentApp (RecentAppSaveRequest) returns (ResultReply) {
+    option (google.api.http) = {
+      post: "/account/app/recent/save"
+      body: "*"
+    };
+  };
+
+  //配置接口
+  rpc GetConfig (EmptyRequest) returns (ConfigReply) {
+    option (google.api.http) = {
+      post: "/config/get"
+      body: "*"
+    };
+  }
+
+  //配置文件下载地址接口
+  rpc GetResInfo (ResInfoRequest) returns (ResInfoReply) {
+    option (google.api.http) = {
+      post: "/config/get-res"
+      body: "*"
+    };
+  }
+
+  //account profile修改
+  rpc UpdateAccountProfile (AccountProfileRequest) returns (ResultReply) {
+    option (google.api.http) = {
+      post: "/account/profile/set"
+      body: "*"
+    };
+  }
+
+  //user创建
+  rpc CreateUser (CreateUserRequest) returns (CreateUserReply) {
+    option (google.api.http) = {
+      post: "/account/user/create"
+      body: "*"
+    };
+  };
+
+  //user更新
+  rpc UpdateUser (UpdateUserRequest) returns (ResultReply) {
+    option (google.api.http) = {
+      post: "/account/user/update"
+      body: "*"
+    };
+  };
+
+  //user删除
+  rpc DelUser (DelUserRequest) returns (ResultReply) {
+    option (google.api.http) = {
+      post: "/account/user/del"
+      body: "*"
+    };
+  };
+
+  //user查询
+  rpc UserList (EmptyRequest) returns (UserListReply) {
+    option (google.api.http) = {
+      post: "/account/user/list"
+      body: "*"
+    };
+  };
+
+  //根据user id查询
+  rpc GetUserInfo (UserInfoRequest) returns (UserInfoReply) {
+    option (google.api.http) = {
+      post: "/user/info/get"
+      body: "*"
+    };
+  };
+
+  //分数保存，覆盖当前记录
+  rpc UpsertUserScore (ScoreUpsertRequest) returns (ResultReply) {
+    option (google.api.http) = {
+      post: "/user/score/upsert"
+      body: "*"
+    };
+  };
+
+  //分数查询
+  rpc GetUserScore (ScoreRequest) returns (ScoreReply) {
+    option (google.api.http) = {
+      post: "/user/score/get"
+      body: "*"
+    };
+  };
+
+  //排行榜查询
+  rpc GetGameRank (GameRankRequest) returns (GameRankReply) {
+    option (google.api.http) = {
+      post: "/user/rank/get"
+      body: "*"
+    };
+  };
+
+  //用户数值更新
+  rpc AddUserVal (ValueUpdateRequest) returns (ResultReply) {
+    option (google.api.http) = {
+      post: "/user/val/add"
+      body: "*"
+    };
+  };
+
+  //用户数值查询
+  rpc GetUserVal (ValueRequest) returns (ValueReply) {
+    option (google.api.http) = {
+      post: "/user/val/get"
+      body: "*"
+    };
+  };
+
+  //用户存档保存
+  rpc SetUserGameSave (UserGameSaveRequest) returns (ResultReply) {
+    option (google.api.http) = {
+      post: "/user/game/save"
+      body: "*"
+    };
+  };
+
+  //查询用户存档
+  rpc GetUserGameSave (UserGameRequest) returns (GameSaveReply) {
+    option (google.api.http) = {
+      post: "/user/game/get"
+      body: "*"
+    };
+  };
+}
+
+// 生成扫码session
+message QRCodeSessionRequest {
+  DeviceAuth device_auth = 1;
+  QRCodeType type = 2;
+  string ext_data = 3;
+}
+
+message QRCodeSessionReply {
+  int32 code = 1;
+  string reason = 2;
+  string message = 3;
+
+  message Data {
+    QRCodeType type = 1; //session类型
+    string code_url = 2;  //url地址
+    string ext_data = 3;  //透传信息
+    string session_id = 4; //session id
+    int32 expire_at = 5; //session多少秒后过期
+  }
+
+  Data data = 4;
+}
+
+// 提交QRCodeSession信息(非盒子端)
+message SubmitLoginSessionRequest {
+  string session_id = 1;
+  AcctBindType type = 2;
+  string phone = 3;
+  string code = 4;
+  string auth_code = 5;
+}
+
+message QueryLoginSessionRequest {
+  DeviceAuth device_auth = 1;
+  string session_id = 2;
+}
+
+// 手机登录请求
+message PhoneLoginRequest {
+  DeviceAuth device_auth = 1;
+
+  // 手机号
+  string phone = 2 [
+    (validate.rules).string = {
+      pattern: "^1[3-9]\\d{9}$",
+      min_len: 11,
+      max_len: 11
+    }
+  ];
+  // 短信验证码
+  string code = 3;
+}
+
+// 登录返回
+message LoginReply {
+  int32 code = 1;
+  string reason = 2;
+  string message = 3;
+
+  message Data {
+    uint64 account_id = 1;
+    string username = 2;
+    string nickname = 3;
+    string avatar = 4;
+    int32 gender = 5;
+    string birthday = 6;
+    string intro = 7;
+    string token = 8;
+  }
+
+  Data data = 4;
+}
+
+message User {
+  uint64 user_id = 1;
+  string nickname = 2;
+  string avatar = 3;
+  bytes feature = 4;
+}
+
+message WxQRSignRequest {
+  DeviceAuth device_auth = 1;
+  string app_id = 2;
+  string noncestr = 3;
+  string timestamp = 4;
+}
+
+message SignReply {
+  int32 code = 1;
+  string reason = 2;
+  string message = 3;
+
+  message Data {
+    string sign = 1;
+  } 
+
+  Data data = 4;
+}
+
+message WxQRCodeRequest {
+  DeviceAuth device_auth = 1;
+  string code = 2;
+  int32 is_pc = 3;
+  string state = 4;
+}
+
+message WxQRPCRequest {
+  DeviceAuth device_auth = 1;
+}
+
+message StateReply {
+int32 code = 1;
+  string reason = 2;
+  string message = 3;
+
+  message Data {
+    string state = 1;
+  } 
+
+  Data data = 4;
+
+}
+
+message BindRequest {
+  AcctBindType bind_type = 1;
+  string auth_code = 2;
+  string extern = 3;
+  string phone = 4;
+  string code = 5;
+}
+
+message EmptyRequest {
+}
+
+message ResultReply {
+  int32 code = 1;
+  string reason = 2;
+  string message = 3;
+}
+
+message SmsRequest {
+  DeviceAuth device_auth = 1;
+
+  // 手机号
+  string phone = 2 [
+    (validate.rules).string = {
+      pattern: "^1[3-9]\\d{9}$",
+      min_len: 11,
+      max_len: 11
+    }
+  ];
+
+  //业务类型
+  SmsBusinessType business_type = 3 [
+    (validate.rules).enum = {
+      defined_only: true,
+      not_in: [0]
+    }
+  ];
+}
+
+// 发送验证码返回结果
+message SmsReply {
+  int32 code = 1;
+  string reason = 2;
+  string message = 3;
+
+  message Data {
+    uint64 expire = 1; //过期时间戳，毫秒
+  } 
+
+  Data data = 4;
+}
+
+message CheckTokenRequest {
+  string sn = 1;         // 设备id
+  string model = 2;      // 型号
+  string os_version = 3; // 固件版本
+  string timezone = 4;   // 时区
+}
+
+message CheckTokenReply {
+  int32 code = 1;
+  string reason = 2;
+  string message = 3;
+
+  message Data {
+    string token = 1;
+  } 
+
+  Data data = 4;
+}
+
+message AppData {
+  int32 app_id = 1;
+  int32 valid = 2;
+  string valid_start = 3;
+  string valid_until = 4;
+}
+
+message AccountAppReply {
+  int32 code = 1;
+  string reason = 2;
+  string message = 3;
+
+  message Data {
+    repeated AppData trial = 1;
+    repeated AppData owned = 2;
+    repeated AppData paying = 3;
+  } 
+
+  Data data = 4;
+}
+
+message TrialAppRequest {
+  int32 app_id = 1; //哪个app
+  int32 trial_type = 2; //1:买断，2：试玩，3：分期
+}
+
+message RecentAppData {
+  int32 app_id = 1;
+  string use_time = 2;
+}
+
+message RecentAppReply {
+  int32 code = 1;
+  string reason = 2;
+  string message = 3;
+
+  message Data {
+    repeated RecentAppData recent = 1;
+  } 
+
+  Data data = 4;
+}
+
+message RecentAppSaveRequest {
+  repeated RecentAppData recent = 1;
+}
+
+message CreateUserRequest {
+  string nickname = 1;
+  string avatar = 2;
+  bytes feature = 3;
+}
+
+message CreateUserReply {
+  int32 code = 1;
+  string reason = 2;
+  string message = 3;
+
+  message Data {
+    uint64 user_id = 1;
+  } 
+
+  Data data = 4;
+}
+
+message UserListReply {
+  int32 code = 1;
+  string reason = 2;
+  string message = 3;
+
+  message Data {
+    repeated User users = 1;
+  } 
+
+  Data data = 4;
+}
+
+message UserScore {
+  int32 app_id = 1;
+  uint64 user_id = 2;
+  int32 round = 3;
+  int32 score = 4;
+}
+
+message ScoreUpsertRequest {
+  repeated UserScore scores = 1;
+}
+
+message ScoreRequest {
+  int32 app_id = 1;
+  uint64 user_id = 2;
+  int32 round = 3;
+}
+
+message RoundScore {
+  int32 round = 1;
+  int32 score = 2;
+}
+
+message ScoreReply {
+  int32 code = 1;
+  string reason = 2;
+  string message = 3;
+
+  message Data {
+    repeated RoundScore scores = 1;
+  } 
+
+  Data data = 4;
+}
+
+message UserValue {
+  int32 app_id = 1;
+  uint64 user_id = 2;
+  int32 type = 3;
+  int32 val = 4;
+}
+
+message ValueUpdateRequest {
+  repeated UserValue values = 1;
+}
+
+message ValueRequest {
+  int32 app_id = 1;
+  uint64 user_id = 2;
+  int32 type = 3;
+}
+
+message TypeValue {
+  int32 type = 1;
+  int32 val = 2;
+}
+
+message ValueReply {
+  int32 code = 1;
+  string reason = 2;
+  string message = 3;
+
+  message Data {
+    repeated TypeValue values = 1;
+  } 
+
+  Data data = 4;
+}
+
+message UserGameSaveRequest {
+  int32 app_id = 1;
+  uint64 user_id = 2;
+  string checksum = 3;
+  bytes save_data = 4;
+  int32 format = 5;
+}
+
+message UserGameRequest {
+  int32 app_id = 1;
+  uint64 user_id = 2;
+}
+
+message GameSaveReply {
+  int32 code = 1;
+  string reason = 2;
+  string message = 3;
+
+  message Data {
+    bytes save_data = 1;
+  } 
+
+  Data data = 4;
+}
+
+message AccountProfileRequest {
+   string username = 1;
+    string nickname = 2;
+    string avatar = 3;
+    int32 gender = 4;
+    string birthday = 5;
+    string intro = 7;
+}
+
+message UpdateUserRequest {
+  uint64 user_id = 1;
+  string nickname = 2;
+  string avatar = 3;
+  bytes feature = 4;
+}
+
+message DelUserRequest {
+  uint64 user_id = 1;
+}
+
+//start传n:代表从第n名开始取，取count个
+//start传0，如果有user_id则取userid前后count个
+//start传0，也没传user_id默认取排行榜前count名
+message GameRankRequest {
+  int32 app_id = 1;
+  string type = 2;
+  int32 round = 3;
+
+  int64 start = 4;
+  int64 count = 5;
+  uint64 user_id = 6;
+}
+
+message RankInfo {
+  int64 rank = 1;
+  float score = 2;
+  uint64 user_id = 3;
+}
+
+message GameRankReply {
+  int32 code = 1;
+  string reason = 2;
+  string message = 3;
+
+  message Data {
+    repeated RankInfo list = 1;
+    int64 size = 2; //榜单size
+    RankInfo user_rank = 3; //我的
+  } 
+
+  Data data = 4;
+}
+
+message ResVer {
+  int32 id = 1;
+  int32 ver = 2;
+}
+
+message UpgradeData {
+  int32 ver = 1;
+  int32 type = 2;
+  string url = 3;
+  string desc = 4;
+}
+
+message ConfigReply {
+  int32 code = 1;
+  string reason = 2;
+  string message = 3;
+
+  message Data {
+    uint64 tm = 1;
+    map<string, string> c = 2;
+    map<string, ResVer> res_ver = 3;
+    UpgradeData upgrade = 4;
+  } 
+
+  Data data = 4;
+}
+
+message ResInfoRequest {
+  repeated int32 ids = 1;
+}
+
+message ResInfo {
+  int32 id = 1;
+  string key = 2;
+  int32 ver = 3;
+  string url = 4;
+}
+
+message ResInfoReply {
+  int32 code = 1;
+  string reason = 2;
+  string message = 3;
+
+  message Data {
+    repeated ResInfo list = 1;
+  } 
+
+  Data data = 4;
+}
+
+message UserInfoRequest {
+  repeated uint64 user_ids = 1;
+}
+
+message UserListItem {
+  uint64 user_id = 1;
+  string nickname = 2;
+  string avatar = 3;
+  bytes feature = 4;
+}
+
+message UserInfoReply {
+  int32 code = 1;
+  string reason = 2;
+  string message = 3;
+
+  message Data {
+    repeated UserListItem list = 1;
+  } 
+
+  Data data = 4;
+}

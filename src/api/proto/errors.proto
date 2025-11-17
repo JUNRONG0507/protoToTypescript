@@ -1,0 +1,63 @@
+syntax = "proto3";
+
+package errors.v1;
+
+option go_package = "youdoogo/proto/errors/v1;v1";
+option java_multiple_files = true;
+option java_package = "errors.v1";
+option objc_class_prefix = "APIErrorsV1";
+
+enum ErrorCode {
+  SUCCESS = 0;
+
+  //系统错误 10000-19999
+  INTERNAL_ERROR = 10000; //系统内部错误
+  DATABASE_ERROR = 10001; //数据库错误
+  CACHE_ERROR = 10002; //缓存错误
+  CONFIG_ERROR = 10003; //配置错误
+  SERVICE_UNAVAILABLE = 10004; //服务不可用
+  SERVICE_TIMEOUT = 10005; //服务超时
+
+  //公共错误 20000-29999
+  INVALID_MESSAGE = 20000; //消息不合法
+  INVALID_PARAMS = 20001; //参数不合法
+  NO_PERMISSION = 20002; //无权限
+  RATE_LIMIT_EXCEEDED = 20003; //频率限制
+  VERIFY_EXPIRE = 20004; //验证码超时
+  VERIFY_NOT_EQU = 20005; //验证码错误
+  CHECKSUM_NOT_EQ = 20006; //参数校验失败
+  SAVE_FAILED = 20007; //保存失败
+  INSERT_FAILED = 20008; //新增失败
+  UPDATE_FAILED = 20009; //修改失败
+  DELETE_FAILED = 20010; //删除失败
+  UNKNOWN_DEVICE = 20011; //设备未被识别
+  EXECUTE_FAILED = 20012; //操作失败
+
+  //用户服务错误 30000-39999
+  AUTH_DEVICE_FAILED = 30000; //设备认证失败
+  USER_NOT_EXIST = 30001; //用户不存在
+  USER_EXIST = 30002; //用户已存在
+  BIND_FAILED = 30003; //绑定失败
+  BIND_ALREADY = 30004; // 已被绑定
+  BIND_UNKNOWN = 30005; // 未知的绑定类型
+  UNBIND_NO_OTHER = 30006; //至少保留一种登录方式
+  UNBIND_FAILD = 30007; //解绑失败
+  LOGIN_FAILED = 30008; //登录失败
+  AUTH_THIRD_FAILED = 30009; //第三方验证失败
+  GEN_TOKEN_FAILED = 30010; //token生成失败
+  TOKEN_EXPIRE = 30011; //token已失效
+  TOKEN_INVALID = 30012; //token不合法
+  USER_UPPER_LIMIT = 30013; //用户数量已达上限
+  GENERATE_SIGN_FAILED = 30014; //签名生成失败
+  APP_BUY_ALREADY = 30015; //app已拥有
+  TRIAL_ALREADY = 30016; //近期已经试玩过
+  PAY_TIMES_LIMIT = 30017; //分期数已达上限
+  MORE_GOLD_REQUIRE = 30018; //虚拟币不够
+
+  //支付服务错误 40000-49999
+  NO_PRODUCT_INFO = 40000; //商品不存在
+  PRODUCT_INVALID = 40001; //商品信息有误
+  CREATE_ORDER_FAILED = 40002; //创建订单失败
+  ORDER_NOT_EXIST = 40003; //订单不存在
+  CREATE_3RD_ORDER_FAILED = 40004; //创建第三方订单失败
+}
